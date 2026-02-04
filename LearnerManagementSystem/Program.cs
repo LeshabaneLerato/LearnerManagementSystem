@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using LearnerManagementSystem.Models; // Make sure your DbContext is in this namespace
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// =============================
+// Add services to the container
+// =============================
 builder.Services.AddControllersWithViews();
 
+// Configure EF Core with SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
@@ -23,7 +27,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        DbInitializer.Initialize(context);
+        DbInitializer.Initialize(context); // Make sure this exists
     }
     catch (Exception ex)
     {
@@ -42,15 +46,20 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();   // Serve CSS, JS, images, etc.
+
 app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
+// =============================
+// MVC ROUTING
+// =============================
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// =============================
+// Run the application
+// =============================
 app.Run();

@@ -8,6 +8,7 @@
     public string Department { get; set; }
     public int Semester { get; set; }
     public bool IsActive { get; set; }
+  
 
     public virtual ICollection<Enrollment> Enrollments { get; set; }
 }

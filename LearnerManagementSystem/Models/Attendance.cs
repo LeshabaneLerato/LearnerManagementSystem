@@ -1,13 +1,28 @@
-﻿using LearnerManagementSystem.Models;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
-public class Attendance
+namespace LearnerManagementSystem.Models
 {
-    public int Id { get; set; }
-    public int StudentId { get; set; }
-    public int CourseId { get; set; }
-    public DateTime Date { get; set; }
-    public string Status { get; set; } // Present, Absent, Late, Excused
+    public class Attendance
+    {
+        public int Id { get; set; }
 
-    public virtual Student Student { get; set; }
-    public virtual Course Course { get; set; }
+        [Required]
+        [Display(Name = "Student")]
+        public int StudentId { get; set; }
+
+        [Required]
+        [Display(Name = "Course")]
+        public int CourseId { get; set; }
+
+        [DataType(DataType.Date)]
+        public DateTime Date { get; set; } = DateTime.Today;
+
+        [Required]
+        public string Status { get; set; } = "Present";
+
+        // Navigation properties
+        public virtual Student Student { get; set; }
+        public virtual Course Course { get; set; }
+    }
 }
