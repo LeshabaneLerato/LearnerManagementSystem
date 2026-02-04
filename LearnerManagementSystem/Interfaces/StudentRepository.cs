@@ -1,4 +1,5 @@
 ﻿using LearnerManagementSystem.Models;
+using Microsoft.EntityFrameworkCore;
 public class StudentRepository : IStudentRepository
 {
     private readonly ApplicationDbContext _context;
