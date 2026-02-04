@@ -16,7 +16,7 @@ namespace LearnerManagementSystem.Controllers
         // GET: Students
         public async Task<IActionResult> Index(string searchString, string statusFilter)
         {
-            var students = from s in _context.Students select s;
+            var students = _context.Students.AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
             {
@@ -37,18 +37,10 @@ namespace LearnerManagementSystem.Controllers
         // GET: Students/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var student = await _context.Students
-                .FirstOrDefaultAsync(m => m.Id == id);  // FIXED: comparing int with int
-
-            if (student == null)
-            {
-                return NotFound();
-            }
+            var student = await _context.Students.FirstOrDefaultAsync(m => m.Id == id);
+            if (student == null) return NotFound();
 
             return View(student);
         }
@@ -62,42 +54,40 @@ namespace LearnerManagementSystem.Controllers
         // POST: Students/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,StudentId,FirstName,LastName,DateOfBirth,Email,Phone,Address,EnrollmentDate,Status")] Student student)
+        public async Task<IActionResult> Create(Student student)
         {
             if (ModelState.IsValid)
             {
+                if (student.EnrollmentDate == null)
+                {
+                    student.EnrollmentDate = DateTime.Today; // ✅ sensible default
+                }
+
                 _context.Add(student);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             return View(student);
         }
 
         // GET: Students/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var student = await _context.Students.FindAsync(id);
-            if (student == null)
-            {
-                return NotFound();
-            }
+            if (student == null) return NotFound();
+
             return View(student);
         }
 
         // POST: Students/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,StudentId,FirstName,LastName,DateOfBirth,Email,Phone,Address,EnrollmentDate,Status")] Student student)
+        public async Task<IActionResult> Edit(int id, Student student)
         {
-            if (id != student.Id)  // FIXED: comparing int with int
-            {
-                return NotFound();
-            }
+            if (id != student.Id) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -108,35 +98,25 @@ namespace LearnerManagementSystem.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!StudentExists(student.Id))
-                    {
+                    if (!_context.Students.Any(e => e.Id == student.Id))
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(student);
         }
 
         // GET: Students/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var student = await _context.Students
-                .FirstOrDefaultAsync(m => m.Id == id);  // FIXED: comparing int with int
-
-            if (student == null)
-            {
-                return NotFound();
-            }
+            var student = await _context.Students.FirstOrDefaultAsync(m => m.Id == id);
+            if (student == null) return NotFound();
 
             return View(student);
         }
@@ -147,14 +127,13 @@ namespace LearnerManagementSystem.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var student = await _context.Students.FindAsync(id);
-            _context.Students.Remove(student);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
+            if (student != null)
+            {
+                _context.Students.Remove(student);
+                await _context.SaveChangesAsync();
+            }
 
-        private bool StudentExists(int id)
-        {
-            return _context.Students.Any(e => e.Id == id);  // FIXED: comparing int with int
+            return RedirectToAction(nameof(Index));
         }
     }
 }

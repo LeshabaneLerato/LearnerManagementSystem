@@ -14,6 +14,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Grade> Grades { get; set; }
     public DbSet<Attendance> Attendances { get; set; }
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
